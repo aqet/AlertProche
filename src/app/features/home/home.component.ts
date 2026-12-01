@@ -12,6 +12,7 @@ import { HttpClient } from '@angular/common/http';
 import { TrackingService } from '../../core/services/tracking.service';
 import { PwaInstallService } from '../../core/services/pwa-install.service';
 import { InstallModalComponent } from '../../shared/components/install-modal/install-modal.component';
+import { SeoService } from '../../core/services/seo.service';
 
 /** Correspondance renvoyée par la recherche par visage. */
 interface ImageSearchItem {
@@ -274,10 +275,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     private tracking: TrackingService,
     public pwa: PwaInstallService,
     private translate: TranslateService,
+    private seo: SeoService,
   ) {
   }
 
   ngOnInit(): void {
+    this.seo.update({
+      title:       'AlertProche – Signalez, Alertez, Agissez ensemble',
+      description: 'Plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences. Publiez une alerte en photo, en voix ou par écrit, activez le SOS et mobilisez votre communauté.',
+      url:         'https://alertproche.com',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type':    'WebPage',
+        name:       'Accueil – AlertProche',
+        url:        'https://alertproche.com',
+        description: 'Signalez une disparition, un abus ou une urgence. Accès gratuit, anonymat possible, modération IA.',
+        isPartOf:   { '@id': 'https://alertproche.com/#website' },
+      },
+    });
     this.startSlider();
     this.loadAppDownloadCount();
     // Hors-ligne, le Service Worker sert la dernière version en cache (dataGroups) :

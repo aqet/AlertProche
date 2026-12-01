@@ -4,14 +4,14 @@
 <head>
   <meta charset="utf-8">
   <base href="/">
-  <title>AlertProche – Protection des Mineurs au Cameroun</title>
-  <meta name="description" content="Plateforme citoyenne sécurisée de protection des mineurs au Cameroun. Signalez, recherchez et soutenez.">
+  <title>AlertProche – Signalez, Alertez, Agissez ensemble</title>
+  <meta name="description" content="AlertProche est une plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences. Publiez une alerte, activez le SOS, et mobilisez votre communauté en quelques secondes.">
+  <link rel="canonical" href="https://alertproche.com">
 
-  <!-- Viewport : désactive le zoom utilisateur sur mobile pour un rendu app natif -->
+  <!-- Viewport -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-  <!-- PWA : couleur de la barre système -->
   <meta name="theme-color" content="#2E8B4A">
+  <meta name="robots" content="index, follow">
 
   <!-- iOS PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,18 +21,22 @@
   <!-- Android PWA -->
   <meta name="mobile-web-app-capable" content="yes">
 
-  <!-- Open Graph / WhatsApp / Telegram / Facebook -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AlertProche">
-  <meta property="og:title" content="AlertProche – Protection des Mineurs au Cameroun">
-  <meta property="og:description" content="Plateforme citoyenne sécurisée de protection des mineurs au Cameroun.">
+  <meta property="og:title" content="AlertProche – Signalez, Alertez, Agissez ensemble">
+  <meta property="og:description" content="Plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences. Publiez une alerte, activez le SOS, mobilisez votre communauté.">
   <meta property="og:image" content="https://alertproche.com/icons/web-app-manifest-512x512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <meta property="og:url" content="https://alertproche.com">
+  <meta property="og:locale" content="fr_FR">
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="AlertProche – Protection des Mineurs au Cameroun">
-  <meta name="twitter:description" content="Plateforme citoyenne sécurisée de protection des mineurs au Cameroun.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@alertproche">
+  <meta name="twitter:title" content="AlertProche – Signalez, Alertez, Agissez ensemble">
+  <meta name="twitter:description" content="Plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences.">
   <meta name="twitter:image" content="https://alertproche.com/icons/web-app-manifest-512x512.png">
 
   <!-- Favicons -->
@@ -42,22 +46,71 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
 
+  <!-- JSON-LD : WebSite + Organization (toujours présent, lu par Google et les IA) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://alertproche.com/#website",
+        "url": "https://alertproche.com",
+        "name": "AlertProche",
+        "description": "Plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences.",
+        "inLanguage": "fr",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://alertproche.com/?q={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://alertproche.com/#organization",
+        "name": "AlertProche",
+        "url": "https://alertproche.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://alertproche.com/icons/web-app-manifest-512x512.png",
+          "width": 512,
+          "height": 512
+        },
+        "description": "AlertProche est une initiative citoyenne indépendante permettant à chacun de signaler une disparition, un abus ou une urgence, d'activer un bouton SOS géolocalisé et de mobiliser sa communauté de confiance.",
+        "sameAs": [
+          "https://alertproche.com"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script async="" src="https://plausible.io/js/pa-tSn9e5XrVBGIryYzCRalR.js"></script>
+
+  <!-- Analytics -->
+  <script async src="https://plausible.io/js/pa-tSn9e5XrVBGIryYzCRalR.js"></script>
   <script>
     window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
     plausible.init()
   </script>
-  
-
 </head>
 
 <body>
   <app-root></app-root>
-  <noscript>Please enable JavaScript to continue using this application.</noscript>
+  <noscript>
+    <div style="font-family:sans-serif;max-width:600px;margin:40px auto;padding:20px;text-align:center">
+      <h1>AlertProche</h1>
+      <p>Plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences.</p>
+      <p>Activez JavaScript pour accéder à l'application complète.</p>
+      <p><a href="https://alertproche.com">alertproche.com</a></p>
+    </div>
+  </noscript>
   
 </body>
 
