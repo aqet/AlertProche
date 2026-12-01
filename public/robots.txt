@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Allow: /a-propos
+Allow: /confidentialite
+Allow: /avis
+Allow: /posts/
+Allow: /feed
+Allow: /feed/
+
+# Routes privées : pas d'indexation
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /moderation
+Disallow: /messages
+Disallow: /sos/
+Disallow: /posts/new
+Disallow: /auth
+Disallow: /payments/
+
+# API backend : pas d'indexation
+Disallow: /api/
+
+Sitemap: https://alertproche.com/sitemap.xml

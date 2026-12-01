@@ -7,7 +7,6 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { PostService } from '../../core/services/post.service';
 import { CommentService } from '../../core/services/comment.service';
@@ -21,6 +20,7 @@ import { DonationModalComponent } from '../../shared/components/donation-modal/d
 import { AlertStatusBadgeComponent } from '../../shared/components/alert-status-badge/alert-status-badge.component';
 import { UserTrustBadgeComponent } from '../../shared/components/user-trust-badge/user-trust-badge.component';
 import { TimeAgoService } from '../../core/services/time-ago.service';
+import { SeoService } from '../../core/services/seo.service';
 
 @Component({
   selector: 'app-post-detail',
@@ -99,8 +99,7 @@ export class PostDetailComponent implements OnInit, OnDestroy {
     private commentService: CommentService,
     public auth: AuthService,
     private fb: FormBuilder,
-    private meta: Meta,
-    private titleService: Title,
+    private seo: SeoService,
     private tracking: TrackingService,
     private timeAgo: TimeAgoService,
     private translate: TranslateService,
@@ -154,43 +153,32 @@ export class PostDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Remettre les meta tags par défaut quand on quitte la page
-    this.titleService.setTitle(
-      this.translate.instant('POST.PAGE_TITLE'),
-    );
-    this.meta.removeTag('property="og:title"');
-    this.meta.removeTag('property="og:description"');
-    this.meta.removeTag('property="og:image"');
-    this.meta.removeTag('property="og:url"');
-    this.meta.removeTag('property="og:type"');
-    this.meta.removeTag('name="twitter:card"');
-    this.meta.removeTag('name="twitter:title"');
-    this.meta.removeTag('name="twitter:description"');
-    this.meta.removeTag('name="twitter:image"');
+    this.seo.reset();
   }
 
   private updateMetaTags(post: Post): void {
-    const url = window.location.href;
-    const description = `${post.type} - ${post.location} | ${post.content.slice(0, 160)}`;
-    const image =
-      (post as any).image_url || 'https://alertproche.com/icon/favicon-96x96.png';
+    const url         = `https://alertproche.com/posts/${post._id}`;
+    const description = `${post.type} - ${post.location} | ${post.content.slice(0, 155)}`;
+    const image       = (post as any).image_url || 'https://alertproche.com/icons/web-app-manifest-512x512.png';
 
-    this.titleService.setTitle(`${post.title} - AlertProche`);
-
-    // Open Graph (Facebook, WhatsApp, Telegram, LinkedIn)
-    this.meta.updateTag({ property: 'og:title', content: post.title });
-    this.meta.updateTag({ property: 'og:description', content: description });
-    this.meta.updateTag({ property: 'og:image', content: image });
-    this.meta.updateTag({ property: 'og:url', content: url });
-    this.meta.updateTag({ property: 'og:type', content: 'article' });
-
-    // Twitter Card
-    this.meta.updateTag({
-      name: 'twitter:card',
-      content: (post as any).image_url ? 'summary_large_image' : 'summary',
+    this.seo.update({
+      title:       `${post.title} – AlertProche`,
+      description,
+      url,
+      image,
+      type: 'article',
+      jsonLd: {
+        '@context':   'https://schema.org',
+        '@type':      'Article',
+        headline:     post.title,
+        description,
+        image,
+        url,
+        datePublished: (post as any).createdAt,
+        publisher:    { '@id': 'https://alertproche.com/#organization' },
+        isPartOf:     { '@id': 'https://alertproche.com/#website' },
+      },
     });
-    this.meta.updateTag({ name: 'twitter:title', content: post.title });
-    this.meta.updateTag({ name: 'twitter:description', content: description });
-    this.meta.updateTag({ name: 'twitter:image', content: image });
   }
 
   openImageModal(): void {
