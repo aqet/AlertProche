@@ -1,40 +1,34 @@
-import { Injectable, signal, inject } from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { NotificationService } from './notification.service';
 
-/**
- * PermissionService
- * -----------------
- * Centralise la gestion des permissions Notifications et Géolocalisation.
- *
- * Règles :
- *  - Les demandes de permission doivent TOUJOURS être déclenchées par un
- *    geste utilisateur (clic) - jamais automatiquement au chargement.
- *  - iOS/Safari : les Web Push ne fonctionnent qu'en mode PWA standalone
- *    (l'app doit être installée via "Ajouter à l'écran d'accueil").
- *  - On affiche une bannière persistante tant qu'une permission est manquante.
- *  - On re-demande à chaque chargement si la permission est encore 'default'
- *    (jamais demandée), mais jamais si elle est 'denied' (bloquer = respect de
- *    la décision de l'utilisateur, on affiche un message guide).
- */
 @Injectable({ providedIn: 'root' })
 export class PermissionService {
-  private notifSvc = inject(NotificationService);
-  private translate = inject(TranslateService);
+  private notifSvc   = inject(NotificationService);
+  private translate  = inject(TranslateService);
+  private platformId = inject(PLATFORM_ID);
 
-  // ── État des permissions ───────────────────────────────────────────────
   notificationStatus  = signal<NotificationPermission | 'unsupported' | 'needs-pwa'>('default');
   geolocationStatus   = signal<'granted' | 'denied' | 'default' | 'unsupported'>('default');
   showBanner          = signal(false);
   isRequesting        = signal(false);
 
-  // ── Détection contexte ─────────────────────────────────────────────────
-  readonly isIos: boolean = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  readonly isSafari: boolean = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  readonly isPwa: boolean =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    (window.navigator as any).standalone === true;
+  // Détection contexte : toutes ces propriétés doivent être évaluées côté navigateur uniquement
+  get isIos(): boolean {
+    return isPlatformBrowser(this.platformId) && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+  get isSafari(): boolean {
+    return isPlatformBrowser(this.platformId) && /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  }
+  get isPwa(): boolean {
+    if (!isPlatformBrowser(this.platformId)) return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      (window.navigator as any).standalone === true
+    );
+  }
 
   /**
    * Appelé au chargement de l'app (AppComponent.ngOnInit).

@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -10,6 +11,7 @@ const SESSION_KEY = 'ap_session';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly API = `${environment.apiUrl}/auth`;
+  private platformId = inject(PLATFORM_ID);
 
   currentUser = signal<User | null>(null);
   isAuthenticated = signal<boolean>(false);
@@ -19,6 +21,7 @@ export class AuthService {
   }
 
   private loadFromStorage(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     try {
       const session = localStorage.getItem(SESSION_KEY);
       if (session) {

@@ -1,23 +1,22 @@
-import { Injectable, signal, inject } from '@angular/core';
+import { Injectable, signal, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 
 export type InstallPlatform = 'android' | 'ios' | 'desktop' | 'already-installed';
 
 @Injectable({ providedIn: 'root' })
 export class PwaInstallService {
-  /** Événement natif d'installation PWA (Android/Chrome/Edge) */
   private deferredPrompt: any = null;
+  private platformId = inject(PLATFORM_ID);
 
-  /** Plateforme détectée */
   readonly platform: InstallPlatform = this.detectPlatform();
 
-  /** Contrôle la modale iOS */
   showIosModal = signal(false);
 
   private translate = inject(TranslateService);
 
   constructor() {
-    // Capturer l'événement beforeinstallprompt (Android/Chrome/Edge)
+    if (!isPlatformBrowser(this.platformId)) return;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       this.deferredPrompt = e;
@@ -72,18 +71,16 @@ export class PwaInstallService {
   // ── Détection ────────────────────────────────────────────────────
 
   private detectPlatform(): InstallPlatform {
+    if (!isPlatformBrowser(this.platformId)) return 'desktop';
+
     const ua = navigator.userAgent.toLowerCase();
 
-    // Déjà installé en standalone
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as any).standalone === true;
     if (isStandalone) return 'already-installed';
 
-    // iOS : iPhone, iPad, iPod
     if (/iphone|ipad|ipod/.test(ua)) return 'ios';
-
-    // Android
     if (/android/.test(ua)) return 'android';
 
     return 'desktop';

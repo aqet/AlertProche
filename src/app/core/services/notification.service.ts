@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, Optional, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { SwPush } from '@angular/service-worker';
@@ -11,9 +12,11 @@ const VAPID_PUBLIC_KEY = environment.vapidPublicKey ?? '';
 export class NotificationService {
   private apiUrl = `${environment.apiUrl}`;
 
-  private http   = inject(HttpClient);
-  private router = inject(Router);
-  private swPush = inject(SwPush);
+  private http       = inject(HttpClient);
+  private router     = inject(Router);
+  private platformId = inject(PLATFORM_ID);
+  // SwPush accède à document dans son constructeur — injection optionnelle pour le prerender
+  private swPush     = isPlatformBrowser(this.platformId) ? inject(SwPush) : null;
 
   private sosSoundAudio: HTMLAudioElement | null = null;
   private sosSoundPreloaded = false;
@@ -49,8 +52,8 @@ export class NotificationService {
    * Appeler après que l'utilisateur est connecté.
    */
   async initialiserPush(): Promise<void> {
-    if (!this.swPush.isEnabled) {
-      console.warn('[Push] SwPush non disponible (dev mode ou SW non enregistré).');
+    if (!this.swPush || !this.swPush.isEnabled) {
+      console.warn('[Push] SwPush non disponible (dev mode, SW non enregistré ou prerender).');
       this.listenSwMessages();
       return;
     }
@@ -78,16 +81,14 @@ export class NotificationService {
 
     // ── Demande de permission + souscription VAPID ──────────────────────
     try {
-      const sub = await this.swPush.requestSubscription({ serverPublicKey: vapidKey });
+      const sub = await this.swPush!.requestSubscription({ serverPublicKey: vapidKey });
       if (session) await this.sendSubscriptionToBackend(sub, session.token);
-      // Précharger le son après permission (interaction utilisateur faite)
       this.preloadSosSound();
     } catch (err) {
       console.warn('[Push] Permission refusée ou erreur VAPID:', err);
     }
 
-    // ── Écoute des notifications reçues en foreground ───────────────────
-    this.swPush.messages.subscribe((msg: any) => {
+    this.swPush!.messages.subscribe((msg: any) => {
       console.log('[Push] Message foreground:', msg);
       const data = msg?.data || msg?.notification?.data || {};
       if (data.type === 'SOS_TRUSTED' || data.type === 'SOS_PROXIMITY') {
@@ -99,8 +100,7 @@ export class NotificationService {
       }
     });
 
-    // ── Écoute des clics sur notification ──────────────────────────────
-    this.swPush.notificationClicks.subscribe(({ action, notification }) => {
+    this.swPush!.notificationClicks.subscribe(({ action, notification }) => {
       const data = (notification as any).data || {};
       this.handleNotificationClick(action, data);
     });
