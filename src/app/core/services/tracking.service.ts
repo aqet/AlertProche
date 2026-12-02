@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { AuthService } from './auth.service';
@@ -17,20 +18,25 @@ const BOT_UA = /bot|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playw
 @Injectable({ providedIn: 'root' })
 export class TrackingService {
   private sessionId = crypto.randomUUID();
-  private visitorId = this.getOrCreateVisitorId();
+  private visitorId = '';
   private sessionStart = 0;
-  private pageElapsed = 0;          // temps cumulé sur la page courante
-  private pageVisibleSince = 0;     // début du segment visible en cours
+  private pageElapsed = 0;
+  private pageVisibleSince = 0;
   private currentUrl = '';
   private batch: PageviewPayload[] = [];
   private batchTimer: any;
   private ended = false;
 
-  private router = inject(Router);
-  private auth = inject(AuthService);
+  private router      = inject(Router);
+  private auth        = inject(AuthService);
+  private platformId  = inject(PLATFORM_ID);
 
   // Appelé une seule fois au démarrage de l'app (voir app.config.ts)
   init(): void {
+    // Ne rien faire côté serveur (prerender Node.js) : pas de window/document
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    this.visitorId = this.getOrCreateVisitorId();
     this.sessionStart = Date.now();
     this.currentUrl = this.normalizeUrl(window.location.pathname);
     this.pageVisibleSince = Date.now();
@@ -39,8 +45,6 @@ export class TrackingService {
     this.listenRoutes();
     this.startBatchTimer();
 
-    // On termine la session uniquement quand la page est réellement quittée.
-    // Un simple changement d'onglet ne doit pas clôturer la visite.
     window.addEventListener('pagehide', () => this.endSession());
     window.addEventListener('beforeunload', () => this.endSession());
     document.addEventListener('visibilitychange', () => this.onVisibilityChange());

@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { NavbarComponent } from './shared/navbar/navbar.component';
@@ -95,17 +96,15 @@ export class AppComponent implements OnInit {
 
   private appInit   = inject(AppInitService);
   private permSvc   = inject(PermissionService);
+  private platformId = inject(PLATFORM_ID);
 
   ngOnInit() {
+    if (!isPlatformBrowser(this.platformId)) return;
     this.applyPwaBodyClass();
     this.appInit.initializeApp();
-
-    // Vérifier l'état des permissions au chargement (sans demander)
-    // La bannière s'affichera si une permission manque
     this.permSvc.checkPermissionsOnLoad();
   }
 
-  /** Ajoute 'pwa-standalone' sur <body> si l'app est installée */
   private applyPwaBodyClass(): void {
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||

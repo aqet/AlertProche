@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 
@@ -17,9 +18,10 @@ const SITE_NAME = 'AlertProche';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
-  private meta     = inject(Meta);
-  private title    = inject(Title);
-  private document = inject(DOCUMENT);
+  private meta       = inject(Meta);
+  private title      = inject(Title);
+  private document   = inject(DOCUMENT);
+  private platformId = inject(PLATFORM_ID);
 
   /** Applique toutes les balises SEO pour une page. */
   update(config: SeoConfig): void {
@@ -31,43 +33,35 @@ export class SeoService {
     const image = config.image ?? DEFAULT_IMAGE;
     const type  = config.type  ?? 'website';
 
-    // <title>
+    // <title> et meta fonctionnent côté serveur ET navigateur via Angular
     this.title.setTitle(fullTitle);
-
-    // <meta name="description">
     this.meta.updateTag({ name: 'description', content: config.description });
-
-    // <link rel="canonical">
-    this.setCanonical(url);
-
-    // Open Graph
     this.meta.updateTag({ property: 'og:title',       content: fullTitle });
     this.meta.updateTag({ property: 'og:description', content: config.description });
     this.meta.updateTag({ property: 'og:url',         content: url });
     this.meta.updateTag({ property: 'og:image',       content: image });
     this.meta.updateTag({ property: 'og:type',        content: type });
     this.meta.updateTag({ property: 'og:site_name',   content: SITE_NAME });
-
-    // Twitter Card
     this.meta.updateTag({ name: 'twitter:card',        content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title',       content: fullTitle });
     this.meta.updateTag({ name: 'twitter:description', content: config.description });
     this.meta.updateTag({ name: 'twitter:image',       content: image });
 
-    // JSON-LD
-    if (config.jsonLd) {
-      this.setJsonLd(config.jsonLd);
+    // Canonical et JSON-LD : uniquement côté navigateur (manipulation DOM directe)
+    if (isPlatformBrowser(this.platformId)) {
+      this.setCanonical(url);
+      if (config.jsonLd) this.setJsonLd(config.jsonLd);
     }
   }
 
-  /** Remet les valeurs par défaut (appelé dans ngOnDestroy des pages dynamiques). */
+  /** Remet les valeurs par défaut. */
   reset(): void {
     this.update({
       title:       `${SITE_NAME} – Signalez, Alertez, Agissez ensemble`,
       description: "AlertProche est une plateforme citoyenne mondiale pour signaler des disparitions, abus et urgences. Publiez une alerte, activez le SOS, et mobilisez votre communauté.",
       url:         BASE_URL,
     });
-    this.removePageJsonLd();
+    if (isPlatformBrowser(this.platformId)) this.removePageJsonLd();
   }
 
   // ── Canonical ────────────────────────────────────────────────────────────
